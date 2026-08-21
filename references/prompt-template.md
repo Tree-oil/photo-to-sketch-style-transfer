@@ -22,6 +22,13 @@ Avoid: photorealistic detail, neon color, 3D shading, generic replacement landsc
 
 For a wide mountain-valley photo, an observation may read: “wide landscape crop; horizon around the upper-middle; snow peaks form a connected rear ridge; dark conifer band separates peaks from the open meadow; a pale road enters from the lower foreground and curves toward the center-right; stream and low barriers sit near the right foreground.” Put observations like these in `Source structure to preserve`; they are more useful than vague requests such as “keep it similar.”
 
+## Architecture and portrait observations
+
+- Symmetrical landmark architecture: “portrait crop; exact central axis; stacked circular roofs expand toward the bottom; finial centered at the top; repeated eaves and central stair remain aligned; preserve tier count and silhouette.”
+- Street portrait: “portrait crop; one person centered slightly left; compact camera held directly in front of the face; bent arm and hand-camera relationship unchanged; dark sleeveless top and shoulder bag; brick entrance and diagonal metal railings retain their perspective.”
+
+For people, preserve pose, body proportions, clothing silhouette, and object interactions. Do not claim exact identity preservation when the face is substantially hidden; instead preserve all visible identity cues and the occlusion itself.
+
 ## Targeted iteration prompts
 
 If the first result drifts, make one correction at a time:

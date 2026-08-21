@@ -1,6 +1,6 @@
 ---
 name: photo-to-sketch-style-transfer
-description: "Transform an existing photo into a restrained pencil-and-print illustration while preserving the source composition, subject structure, and visual landmarks. Use when a user asks for photo-to-sketch, editorial travel-poster, or minimal hand-drawn style transfer; do not use for deterministic Canvas/SVG drawings or unconstrained new scenes."
+description: "Transform an existing photo into a restrained pencil-and-print illustration while preserving the source composition, subject structure, and visual landmarks, then optionally stack the original and styled image at a requested output ratio (default 3:4). Use for photo-to-sketch, editorial travel-poster, minimal hand-drawn style transfer, or before/after image layouts; do not use for deterministic Canvas/SVG drawings or unconstrained new scenes."
 ---
 
 # Photo To Sketch Style Transfer
@@ -25,7 +25,35 @@ The desired default look is an understated travel-print illustration: warm off-w
 3. Build an edit prompt using the template in [references/prompt-template.md](references/prompt-template.md). Repeat the structural invariants in both the main request and the constraints. Ask for style transfer, not a new subject or a different camera angle.
 4. Call built-in `image_gen` in edit mode. Do not switch to the CLI/API fallback unless the user explicitly chooses it and provides the required API setup.
 5. Inspect the result for four things: composition fidelity, landmark fidelity, medium/style fidelity, and unwanted text or artifacts. If one category fails, make one targeted follow-up edit that names only that failure and repeats the invariants.
-6. Save the selected raster output non-destructively. If it is for a project, move/copy it into the project and report the exact path. Do not overwrite an existing asset without explicit permission.
+6. Unless the user requests the styled image alone, compose the original on top and the styled result below. Use the user's requested final aspect ratio, or `3:4` by default, following [Output composition](#output-composition).
+7. Save the selected raster output non-destructively. If it is for a project, move/copy it into the project and report the exact path. Do not overwrite an existing asset without explicit permission.
+
+## Output composition
+
+Interpret a ratio such as `3:4` as final canvas width:height, not the ratio of either individual panel. The default output is `1536x2048` (`3:4`). Honor any positive `W:H` ratio the user specifies; choose an appropriate pixel size that preserves that ratio when they do not specify dimensions.
+
+The final image contains two equal visual panels in this order:
+
+1. original photograph on top
+2. generated pencil-print image on the bottom
+
+Use `scripts/compose_before_after.py` after style generation. Its default `contain` mode preserves the complete source and may add warm off-white letterboxing. Use `--fit cover` only when the user explicitly prefers edge-to-edge output and the crop does not remove an essential subject. Do not stretch either image.
+
+```bash
+python3 scripts/compose_before_after.py \
+  --original path/to/original.png \
+  --styled path/to/styled.png \
+  --output path/to/final.png
+
+# Custom final ratio and width
+python3 scripts/compose_before_after.py \
+  --original path/to/original.png \
+  --styled path/to/styled.png \
+  --output path/to/final.png \
+  --ratio 1:1 --width 2048
+```
+
+The script requires Pillow. If it is unavailable, report the dependency rather than replacing the composition with an unverified manual conversion.
 
 ## Prompt decisions
 
@@ -45,4 +73,4 @@ Avoid:
 - adding people, text, logos, borders, captions, or watermarks
 - turning the image into a generic landscape that no longer matches the input
 
-For detailed prompt structure and a worked landscape example, read [references/prompt-template.md](references/prompt-template.md). This skill intentionally does not include a fixed post-processing script: the image model should make the style decision, while project code should only place or display the final bitmap.
+For detailed prompt structure and worked examples, read [references/prompt-template.md](references/prompt-template.md). The image model makes the style decision; the composition script only places the original and styled bitmaps into a deterministic final layout.
