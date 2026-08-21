@@ -1,0 +1,8 @@
+interface:
+  display_name: "Photo to Sketch Style Transfer"
+  short_description: "Preserve photo structure in pencil-print art"
+  brand_color: "#6B7D74"
+  default_prompt: "Use $photo-to-sketch-style-transfer to transform this photo into a restrained pencil-and-print illustration while preserving its composition and landmarks."
+
+policy:
+  allow_implicit_invocation: true
