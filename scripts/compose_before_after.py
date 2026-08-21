@@ -56,7 +56,12 @@ def main() -> None:
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--ratio", default="3:4", type=parse_ratio, metavar="W:H")
     parser.add_argument("--width", default=1536, type=int, help="final width in pixels")
-    parser.add_argument("--gap", default=24, type=int, help="gap between panels in pixels")
+    parser.add_argument(
+        "--gap",
+        default=0,
+        type=int,
+        help="optional gap between regions in pixels; defaults to a continuous join",
+    )
     parser.add_argument("--fit", choices=("contain", "cover"), default="contain")
     parser.add_argument("--background", default="#EFE9DC")
     args = parser.parse_args()

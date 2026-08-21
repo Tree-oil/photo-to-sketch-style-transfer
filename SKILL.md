@@ -32,12 +32,14 @@ The desired default look is an understated travel-print illustration: warm off-w
 
 Interpret a ratio such as `3:4` as final canvas width:height, not the ratio of either individual panel. The default output is `1536x2048` (`3:4`). Honor any positive `W:H` ratio the user specifies; choose an appropriate pixel size that preserves that ratio when they do not specify dimensions.
 
-The final image contains two equal visual panels in this order:
+The final image is one continuous canvas containing two visual regions in this order:
 
 1. original photograph on top
 2. generated pencil-print image on the bottom
 
-Use `scripts/compose_before_after.py` after style generation. Its default `contain` mode preserves the complete source and may add warm off-white letterboxing. Use `--fit cover` only when the user explicitly prefers edge-to-edge output and the crop does not remove an essential subject. Do not stretch either image.
+Join the regions directly with no gutter, divider line, border, or card treatment. A natural change from the photo to the styled image's warm paper background is expected; do not add a blur or gradient across the artwork merely to hide that transition.
+
+Use `scripts/compose_before_after.py` after style generation. Its default `contain` mode preserves the complete source and may add warm off-white letterboxing. Use `--fit cover` only when the user explicitly prefers edge-to-edge output and the crop does not remove an essential subject. Do not stretch either image. The optional `--gap` argument exists only for users who explicitly request spacing; its default is `0`.
 
 ```bash
 python3 scripts/compose_before_after.py \
