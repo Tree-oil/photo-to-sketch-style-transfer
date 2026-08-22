@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stack an original and styled image into a fixed-ratio before/after canvas."""
+"""Stack an original and styled image with a soft vertical transition."""
 
 from __future__ import annotations
 
@@ -36,6 +36,22 @@ def place(image: Image.Image, size: tuple[int, int], fit: str, background: str) 
     return panel
 
 
+def vertical_blend_mask(size: tuple[int, int], blend_height: int) -> Image.Image:
+    """Return a mask that fades from transparent to opaque at the top."""
+    width, height = size
+    mask = Image.new("L", size, 255)
+    if blend_height <= 0:
+        return mask
+
+    blend_height = min(blend_height, height)
+    for y in range(blend_height):
+        t = y / max(1, blend_height - 1)
+        smooth = t * t * (3.0 - 2.0 * t)
+        value = round(255 * smooth)
+        mask.paste(value, (0, y, width, y + 1))
+    return mask
+
+
 def save_image(image: Image.Image, output: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     suffix = output.suffix.lower()
@@ -60,7 +76,12 @@ def main() -> None:
         "--gap",
         default=0,
         type=int,
-        help="optional gap between regions in pixels; defaults to a continuous join",
+        help="optional gap in pixels; disables automatic blending when positive",
+    )
+    parser.add_argument(
+        "--blend",
+        type=int,
+        help="crossfade height in pixels; defaults to about 8%% of canvas height",
     )
     parser.add_argument("--fit", choices=("contain", "cover"), default="contain")
     parser.add_argument("--background", default="#EFE9DC")
@@ -70,24 +91,50 @@ def main() -> None:
         parser.error("--width must be at least 64 pixels")
     if args.gap < 0:
         parser.error("--gap cannot be negative")
+    if args.blend is not None and args.blend < 0:
+        parser.error("--blend cannot be negative")
 
     ratio_w, ratio_h = args.ratio
     height = round(args.width * ratio_h / ratio_w)
     if args.gap >= height:
         parser.error("--gap must be smaller than the final height")
 
-    top_height = (height - args.gap) // 2
-    bottom_height = height - args.gap - top_height
+    blend = args.blend
+    if blend is None:
+        blend = 0 if args.gap > 0 else max(2, round(height * 0.08))
+    if args.gap > 0 and blend > 0:
+        parser.error("--gap and a positive --blend cannot be used together")
+    if blend >= height:
+        parser.error("--blend must be smaller than the final height")
+
     background = ImageColor.getrgb(args.background)
     canvas = Image.new("RGB", (args.width, height), background)
 
-    with Image.open(args.original) as original:
-        top = place(original, (args.width, top_height), args.fit, args.background)
-    with Image.open(args.styled) as styled:
-        bottom = place(styled, (args.width, bottom_height), args.fit, args.background)
+    if blend > 0:
+        split = height // 2
+        top_height = split + blend // 2
+        bottom_y = split - (blend - blend // 2)
+        bottom_height = height - bottom_y
+        overlap = top_height - bottom_y
 
-    canvas.paste(top, (0, 0))
-    canvas.paste(bottom, (0, top_height + args.gap))
+        with Image.open(args.original) as original:
+            top = place(original, (args.width, top_height), args.fit, args.background)
+        with Image.open(args.styled) as styled:
+            bottom = place(styled, (args.width, bottom_height), args.fit, args.background)
+
+        canvas.paste(top, (0, 0))
+        mask = vertical_blend_mask(bottom.size, overlap)
+        canvas.paste(bottom, (0, bottom_y), mask)
+    else:
+        top_height = (height - args.gap) // 2
+        bottom_height = height - args.gap - top_height
+        with Image.open(args.original) as original:
+            top = place(original, (args.width, top_height), args.fit, args.background)
+        with Image.open(args.styled) as styled:
+            bottom = place(styled, (args.width, bottom_height), args.fit, args.background)
+
+        canvas.paste(top, (0, 0))
+        canvas.paste(bottom, (0, top_height + args.gap))
     save_image(canvas, args.output)
 
 

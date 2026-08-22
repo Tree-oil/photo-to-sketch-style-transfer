@@ -1,8 +1,8 @@
 interface:
-  display_name: "Photo to Sketch Style Transfer"
-  short_description: "Create ratio-aware photo and sketch layouts"
+  display_name: "Tree Photo to Sketch Style Transfer"
+  short_description: "One-pass sketch art plus blended comparison"
   brand_color: "#6B7D74"
-  default_prompt: "Use $photo-to-sketch-style-transfer to transform this photo into a restrained pencil-and-print illustration while preserving its composition and landmarks."
+  default_prompt: "Use $tree-photo-to-sketch-style-transfer for one-pass pencil-print transfer, keeping the first successful artwork and also delivering a softly blended before/after comparison."
 
 policy:
   allow_implicit_invocation: true
